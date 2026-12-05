@@ -1,0 +1,97 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About Us",
+    "services": "Our Services",
+    "book": "Book a Service",
+    "track": "Track Booking",
+    "reviews": "Reviews",
+    "faq": "FAQ",
+    "contact": "Contact Us",
+    "staffLogin": "Staff Login"
+  },
+  "hero": {
+    "badge": "Trusted AC Installation & Servicing Partner",
+    "title": "Precision AC Installation & Deep Servicing",
+    "subtitle": "Fast doorstep service for homes, offices, hotels, hospitals, and commercial spaces by trained EKVANT technicians. Scan QR or book online in 60 seconds — no app download required.",
+    "bookNow": "Book AC Service Now",
+    "trackBooking": "Track Your Booking",
+    "callNow": "Call 9009718857",
+    "whatsappNow": "WhatsApp Us"
+  },
+  "about": {
+    "title": "About EKVANT AC SERVICE",
+    "body": "Operating under EKVANT GROUP, EKVANT AC SERVICE delivers disciplined, transparent, and standardized Split & Window AC installation and preventive servicing. Every booking is tracked with a unique Booking ID, verified by Customer Care, and executed by trained field technicians."
+  },
+  "services": {
+    "title": "Our Specialized Launch Services",
+    "subtitle": "Focused exclusively on precision AC Installation and comprehensive AC Servicing for residential and commercial clients.",
+    "installTitle": "AC Installation (Split & Window)",
+    "installDesc": "Complete mounting, leveling, copper pipe connection, vacuum check, and cooling verification for new or relocated units.",
+    "serviceTitle": "AC Servicing (Foam-Jet & Deep Clean)",
+    "serviceDesc": "Thorough coil, blower, filter, and drain-line cleaning for maximum cooling efficiency and lower electricity bills.",
+    "commercialTitle": "Commercial & AMC Maintenance",
+    "commercialDesc": "Scheduled preventive maintenance contracts and asset tracking for hotels, hospitals, factories, schools, offices & marriage gardens."
+  },
+  "booking": {
+    "title": "Book AC Installation or Servicing",
+    "subtitle": "Fill in your details below to receive an instant unique Booking ID.",
+    "customerName": "Customer Full Name",
+    "mobile": "10-Digit Mobile Number",
+    "alternateMobile": "Alternate Mobile Number (Optional)",
+    "serviceType": "Service Type",
+    "acBrand": "AC Brand",
+    "acType": "AC Type",
+    "unitCount": "Number of AC Units",
+    "address": "Complete Address",
+    "area": "City / Area / Locality",
+    "landmark": "Nearby Landmark (Optional)",
+    "date": "Preferred Service Date",
+    "slot": "Preferred Time Slot",
+    "notes": "Additional Notes (Optional)",
+    "photo": "Optional AC Photo (Max 5 MB)",
+    "submit": "Confirm Booking",
+    "submitting": "Creating Booking...",
+    "successTitle": "Booking Confirmed!",
+    "successMsg": "Your unique Booking ID has been generated. Our Customer Care team will call you shortly to confirm."
+  },
+  "track": {
+    "title": "Track Your Booking",
+    "subtitle": "Enter your Booking ID and registered 10-digit mobile number to check live progress.",
+    "bookingId": "Booking ID (e.g. EKV-20261203-1001)",
+    "mobile": "Registered Mobile Number",
+    "checkBtn": "Check Status",
+    "feedbackTitle": "Rate Your Service Experience",
+    "submitFeedback": "Submit Feedback"
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "items": [
+      {
+        "q": "Do I need to install a mobile app to book?",
+        "a": "No. Simply scan our QR code or open the website to book in under a minute and track your Booking ID online."
+      },
+      {
+        "q": "Which services are currently offered by EKVANT AC SERVICE?",
+        "a": "We currently provide Split & Window AC Installation and AC Servicing (residential and commercial AMC) across all supported service areas."
+      },
+      {
+        "q": "How do I pay for the service?",
+        "a": "All payments are recorded officially for EKVANT AC SERVICE via Cash, UPI, Bank Transfer, or Online payment with an official receipt."
+      },
+      {
+        "q": "Do you handle commercial buildings and bulk AC units?",
+        "a": "Yes. We manage AC inventories and Annual Maintenance Contracts (AMC) for hotels, hospitals, factories, offices, schools, and marriage gardens."
+      }
+    ]
+  },
+  "legal": {
+    "privacyTitle": "Privacy Policy",
+    "privacyBody": "EKVANT AC SERVICE collects your name, mobile number, service address, and AC details solely to coordinate installation and servicing visits, share booking updates, and maintain service history. We do not sell customer data to third parties.",
+    "termsTitle": "Terms & Conditions",
+    "termsBody": "Service visits are scheduled based on slot availability in your area. Official invoices and payment receipts are issued solely under EKVANT AC SERVICE. Any material or piping required beyond standard scope is quoted transparently before work begins."
+  },
+  "footer": {
+    "rights": "All rights reserved."
+  }
+}

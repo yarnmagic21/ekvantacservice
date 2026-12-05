@@ -1,0 +1,16 @@
+{
+  "name": "EKVANT AC SERVICE",
+  "short_name": "EKVANT AC",
+  "description": "AC Installation & AC Servicing - Powered by EKVANT GROUP",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A1F44",
+  "theme_color": "#0A1F44",
+  "icons": [
+    {
+      "src": "/ekvant-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+project_id = "ekvant-ac-service"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public"]
+max_rows = 1000
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+enable_signup = false
+
+[functions.create-public-booking]
+verify_jwt = false
+
+[functions.track-booking]
+verify_jwt = false
+
+[functions.submit-feedback]
+verify_jwt = false
+
+[functions.manage-staff]
+verify_jwt = false
+
+[functions.send-notification]
+verify_jwt = false
+
+[functions.customer-auth]
+verify_jwt = false
+
+[functions.staff-login]
+verify_jwt = false
+
+[functions.owner-forgot-password]
+verify_jwt = false

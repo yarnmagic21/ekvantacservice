@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-ekvant-surface text-slate-900;
+  }
+}
+
+.ekvant-gradient {
+  background: linear-gradient(135deg, #061530 0%, #0A1F44 45%, #1546A0 100%);
+}
+
+.ekvant-cyan-glow {
+  box-shadow: 0 10px 30px -10px rgba(0, 210, 255, 0.45);
+}

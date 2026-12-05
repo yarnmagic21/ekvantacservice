@@ -1,0 +1,20 @@
+# Dependencies (Ye Render khud install karega)
+node_modules/
+
+# Environment variables (API keys aur secrets safe rakhne ke liye)
+.env
+.env.local
+
+# Build output folders
+dist/
+build/
+
+# Logs aur OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local database ya temporary uploads (agar use kar rahe hain)
+*.db
+*.sqlite
+uploads/
