@@ -5,7 +5,7 @@ import { useRealtimeSync } from '../../hooks/useRealtimeSync';
 import { useAuth } from '../../context/AuthContext';
 import { PAYMENT_METHODS } from '../../lib/constants';
 import { computeInvoiceAmounts, formatDate, formatINR } from '../../lib/formatters';
-import { exportTableToPdf } from '../../lib/exports';
+import { exportInvoicePdf } from '../../lib/exports';
 import type {
   AmcContract,
   Booking,
@@ -267,21 +267,7 @@ export function AdminFinancePage() {
   const totalPending = invoices.filter((i) => i.status !== 'Void').reduce((s, i) => s + Number(i.pending_amount), 0);
 
   const downloadInvoicePdf = (inv: Invoice) => {
-    exportTableToPdf(
-      `Invoice ${inv.invoice_number}`,
-      `Client: ${inv.customer?.full_name || inv.commercial_client?.org_name || 'Client'} | Date: ${formatDate(inv.invoice_date)} | EKVANT AC SERVICE`,
-      ['Item', 'Amount (INR)'],
-      [
-        ['Service Charges', inv.service_charge],
-        ['Material Charges', inv.material_charge],
-        ['Discount (-)', inv.discount],
-        [`Tax (${inv.tax_rate}%)`, inv.tax_amount],
-        ['Total Amount', inv.total_amount],
-        ['Paid Amount', inv.paid_amount],
-        ['Pending Balance', inv.pending_amount],
-      ],
-      `${inv.invoice_number}.pdf`,
-    );
+    exportInvoicePdf(inv);
   };
 
   return (
