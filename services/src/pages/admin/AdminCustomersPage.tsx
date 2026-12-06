@@ -43,18 +43,10 @@ export function AdminCustomersPage() {
     setErrorMsg(null);
     setSuccessMsg(null);
 
-    const { count: invCount, error: invErr } = await supabase
-      .from('invoices')
-      .select('id', { count: 'exact', head: true })
-      .eq('customer_id', deleteTarget.id);
-
-    if (invErr) {
-      setErrorMsg(invErr.message);
-      setDeleteTarget(null);
-      return;
-    }
-    if ((invCount ?? 0) > 0) {
-      setErrorMsg(`Cannot delete ${deleteTarget.full_name} because ${invCount} invoice(s) exist for this customer.`);
+    await supabase.from('payments').delete().eq('customer_id', deleteTarget.id);
+    const { error: invDelErr } = await supabase.from('invoices').delete().eq('customer_id', deleteTarget.id);
+    if (invDelErr) {
+      setErrorMsg(invDelErr.message);
       setDeleteTarget(null);
       return;
     }
@@ -208,7 +200,7 @@ export function AdminCustomersPage() {
       <ConfirmModal
         open={Boolean(deleteTarget)}
         title="Delete Customer?"
-        message={`Permanently delete ${deleteTarget?.full_name} (${deleteTarget?.mobile}) and their non-invoiced bookings? Customers with invoices cannot be deleted.`}
+        message={`Permanently delete ${deleteTarget?.full_name} (${deleteTarget?.mobile}) along with all their bookings, invoices, and payments?`}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={confirmDeleteCustomer}
       />
