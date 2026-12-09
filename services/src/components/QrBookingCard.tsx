@@ -26,7 +26,7 @@ export function QrBookingCard({ compact = false }: { compact?: boolean }) {
   };
 
   return (
-    <div className={`rounded-2xl border border-ekvant-cyan/30 bg-white ${compact ? 'p-4' : 'p-6'} shadow-sm`}>
+    <div className={`rounded-2xl border border-slate-100 bg-white ${compact ? 'px-5 pb-4 pt-5' : 'p-6'} shadow-[0_10px_24px_rgba(15,23,42,.10)]`}>
       <div className="flex flex-col items-center text-center">
         <div className="rounded-xl bg-white p-2 ring-1 ring-slate-200">
           <QRCodeCanvas id="ekvant-booking-qr" value={qrUrl} size={compact ? 132 : 168} level="H" includeMargin />

@@ -15,6 +15,10 @@ import {
   Menu,
   X,
   QrCode,
+  Zap,
+  Handshake,
+  Headphones,
+  CalendarCheck,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { BUSINESS_INFO } from '../../lib/constants';
@@ -97,38 +101,42 @@ export function PublicHomePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-ekvant-surface text-slate-900">
+    <div className="min-h-screen bg-ekvant-surface text-base text-slate-900">
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <a href="#home" className="flex items-center gap-3">
-            <img src={BUSINESS_INFO.logoPath} alt={BUSINESS_INFO.name} className="h-10 w-auto object-contain sm:h-11" />
+        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <a href="#home" className="flex items-center gap-3 shrink-0">
+            <img
+              src={BUSINESS_INFO.logoPath}
+              alt={BUSINESS_INFO.name}
+              className="h-10 w-auto object-contain"
+            />
           </a>
 
-          <nav className="hidden items-center gap-5 lg:flex">
+          <nav className="hidden items-center gap-5 xl:flex">
             {navLinks.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="text-xs font-semibold text-slate-700 transition hover:text-ekvant-royal"
+                className="text-sm font-semibold text-slate-700 transition hover:text-ekvant-royal"
               >
                 {item.label}
               </a>
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={toggleLanguage}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-ekvant-navy hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-xs sm:text-sm font-semibold text-ekvant-navy hover:bg-slate-50"
             >
-              <Globe className="h-3.5 w-3.5 text-ekvant-royal" />
+              <Globe className="h-4 w-4 text-ekvant-royal" />
               {i18n.language === 'hi' ? 'English' : 'हिन्दी'}
             </button>
             <Link
               to="/staff/login"
-              className="hidden rounded-xl bg-ekvant-navy px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-ekvant-royal sm:inline-flex"
+              className="hidden rounded-xl bg-ekvant-navy px-4 py-2 text-sm font-semibold text-white hover:bg-ekvant-royal sm:inline-flex"
             >
               {t('nav.staffLogin')}
             </Link>
@@ -144,14 +152,14 @@ export function PublicHomePage() {
         </div>
 
         {mobileMenu && (
-          <div className="border-t border-slate-100 bg-white px-4 py-3 lg:hidden">
-            <div className="grid grid-cols-2 gap-2">
+          <div className="border-t border-slate-100 bg-white px-4 py-4 lg:hidden">
+            <div className="grid grid-cols-2 gap-2.5">
               {navLinks.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenu(false)}
-                  className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-ekvant-surface"
+                  className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-ekvant-surface"
                 >
                   {item.label}
                 </a>
@@ -159,7 +167,7 @@ export function PublicHomePage() {
             </div>
             <Link
               to="/staff/login"
-              className="mt-3 block rounded-xl bg-ekvant-navy py-2.5 text-center text-xs font-semibold text-white"
+              className="mt-3 block rounded-xl bg-ekvant-navy py-2.5 text-center text-sm font-semibold text-white"
             >
               {t('nav.staffLogin')}
             </Link>
@@ -168,124 +176,246 @@ export function PublicHomePage() {
       </header>
 
       {/* 1. HOME / HERO */}
-      <section id="home" className="ekvant-gradient relative overflow-hidden text-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
+      <section
+        id="home"
+        className="relative overflow-hidden bg-[#eef7ff] text-ekvant-navy"
+        style={{
+          backgroundImage: `linear-gradient(90deg, rgba(235,246,255,0.98) 0%, rgba(235,246,255,0.95) 48%, rgba(213,237,255,0.42) 70%, rgba(202,231,255,0.12) 100%), url('/hero-ac-bg.jpg')`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center right',
+        }}
+      >
+        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-4 pt-12 pb-20 sm:px-6 lg:min-h-[520px] lg:grid-cols-12 lg:px-8 lg:pt-12 lg:pb-20">
           <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-ekvant-cyan ring-1 ring-ekvant-cyan/30">
-              <ShieldCheck className="h-4 w-4" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-100/95 px-4 py-1.5 text-xs sm:text-sm font-semibold text-ekvant-navy shadow-sm backdrop-blur-sm">
+              <ShieldCheck className="h-4 w-4 text-ekvant-cyan" />
               {t('hero.badge')}
             </span>
-            <h1 className="mt-4 text-3xl font-extrabold leading-tight sm:text-5xl">{t('hero.title')}</h1>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-200 sm:text-base">{t('hero.subtitle')}</p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
+            <h1 className="mt-5 max-w-2xl text-[40px] font-black leading-[1.06] tracking-tight text-ekvant-navy sm:text-[50px] lg:text-[56px]">
+              {i18n.language === 'hi' ? (
+                t('hero.title')
+              ) : (
+                <>
+                  Precision AC Installation &amp;{' '}
+                  <span className="text-ekvant-royal">Deep Servicing</span>
+                </>
+              )}
+            </h1>
+
+            <p className="mt-4 max-w-xl text-base sm:text-lg leading-relaxed text-slate-700 font-medium">
+              {t('hero.subtitle')}
+            </p>
+
+            {/* Primary Row: Book, Track, Call */}
+            <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <a
                 href="#book"
-                className="ekvant-cyan-glow inline-flex items-center gap-2 rounded-xl bg-ekvant-cyan px-5 py-3 text-sm font-bold text-ekvant-navy transition hover:bg-cyan-300"
+                className="inline-flex items-center gap-2 rounded-full bg-ekvant-royal px-6 py-3.5 text-sm sm:text-base font-bold text-white shadow-lg shadow-blue-500/20 transition hover:bg-ekvant-navy"
               >
-                {t('hero.bookNow')}
+                <CalendarCheck className="h-4 w-4 sm:h-5 sm:w-5" />
+                {t('hero.bookNow')} →
               </a>
+
               <a
                 href="#track"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-full border border-ekvant-royal bg-white/95 px-5 py-3.5 text-sm sm:text-base font-semibold text-ekvant-navy backdrop-blur-sm transition hover:bg-white"
               >
+                <QrCode className="h-4 w-4 sm:h-5 sm:w-5 text-ekvant-royal" />
                 {t('hero.trackBooking')}
               </a>
+
               <a
                 href={`tel:${livePhone}`}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-sm font-semibold text-white hover:bg-white/10"
+                className="inline-flex items-center gap-2 rounded-full border border-ekvant-royal bg-white/95 px-5 py-3.5 text-sm sm:text-base font-semibold text-ekvant-navy backdrop-blur-sm transition hover:bg-white"
               >
-                <PhoneCall className="h-4 w-4 text-ekvant-cyan" />
+                <PhoneCall className="h-4 w-4 sm:h-5 sm:w-5 text-ekvant-royal" />
                 {i18n.language === 'hi' ? `कॉल करें ${livePhone}` : `Call ${livePhone}`}
               </a>
+            </div>
+
+            {/* Secondary Row: WhatsApp */}
+            <div className="mt-3.5">
               <a
-                href={buildWhatsAppLink(liveWhatsapp, 'Hello EKVANT AC SERVICE, I want to book an AC service.')}
+                href={buildWhatsAppLink(
+                  liveWhatsapp,
+                  'Hello EKVANT AC SERVICE, I want to book an AC service.'
+                )}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-600"
+                className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-5 py-2.5 text-sm sm:text-base font-semibold text-white shadow-md transition hover:bg-emerald-600"
               >
-                <MessageCircle className="h-4 w-4" />
+                <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5" />
                 {t('hero.whatsappNow')}
               </a>
             </div>
           </div>
 
-          <div className="lg:col-span-5 flex justify-center">
-            <div className="w-full max-w-xs">
-              <QrBookingCard />
+          <div className="flex flex-col items-center lg:items-end lg:col-span-5">
+            <div className="w-full max-w-[290px]">
+              <QrBookingCard compact />
               <div className="mt-3 text-center">
                 <Link
                   to="/book?src=qr"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-ekvant-cyan hover:underline"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-ekvant-royal shadow-sm backdrop-blur-sm hover:underline"
                 >
-                  <QrCode className="h-3.5 w-3.5" />
+                  <QrCode className="h-4 w-4" />
                   Open Direct QR Booking Page (/book)
                 </Link>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Bottom Cloud-Like Wave Divider */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 overflow-hidden leading-none">
+          <svg viewBox="0 0 1440 70" preserveAspectRatio="none" className="h-10 w-full sm:h-14">
+            <path
+              d="M0,48 C250,8 490,78 760,38 C1040,-4 1240,68 1440,28 L1440,70 L0,70 Z"
+              fill="#9ed2ff"
+            />
+            <path
+              d="M0,58 C260,18 500,82 760,48 C1040,14 1240,74 1440,38 L1440,70 L0,70 Z"
+              fill="#f4f7fb"
+            />
+          </svg>
+        </div>
+      </section>
+
+      {/* 4-ITEM TRUST & FEATURE STRIP (Placed cleanly below the blue curve) */}
+      <section className="relative z-20 mx-auto max-w-7xl px-4 pt-5 pb-6 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-5 rounded-2xl bg-white p-5 shadow-md ring-1 ring-slate-200/80 sm:grid-cols-2 sm:p-6 lg:grid-cols-4 lg:gap-6">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ekvant-surface text-ekvant-navy">
+              <ShieldCheck className="h-6 w-6" />
+            </div>
+            <div>
+              <p className="text-base font-bold text-ekvant-navy">Expert Technicians</p>
+              <p className="text-xs sm:text-sm text-slate-500">Skilled &amp; Certified</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-ekvant-royal">
+              <Zap className="h-6 w-6" />
+            </div>
+            <div>
+              <p className="text-base font-bold text-ekvant-navy">Quick Service</p>
+              <p className="text-xs sm:text-sm text-slate-500">On-Time Support</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ekvant-surface text-ekvant-navy">
+              <Handshake className="h-6 w-6" />
+            </div>
+            <div>
+              <p className="text-base font-bold text-ekvant-navy">Affordable Pricing</p>
+              <p className="text-xs sm:text-sm text-slate-500">Best Value</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ekvant-surface text-ekvant-navy">
+              <Headphones className="h-6 w-6" />
+            </div>
+            <div>
+              <p className="text-base font-bold text-ekvant-navy">24/7 Support</p>
+              <p className="text-xs sm:text-sm text-slate-500">Always Here for You</p>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* 2. ABOUT US */}
-      <section id="about" className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+      <section id="about" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-10">
           <div className="grid gap-8 lg:grid-cols-3 lg:items-center">
             <div className="lg:col-span-2">
-              <span className="text-xs font-bold uppercase tracking-widest text-ekvant-royal">
+              <span className="text-xs sm:text-sm font-bold uppercase tracking-widest text-ekvant-royal">
                 {BUSINESS_INFO.parentCompany}
               </span>
-              <h2 className="mt-2 text-2xl font-extrabold text-ekvant-navy sm:text-3xl">{t('about.title')}</h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">{t('about.body')}</p>
+              <h2 className="mt-2 text-3xl font-extrabold text-ekvant-navy sm:text-4xl">
+                {t('about.title')}
+              </h2>
+              <p className="mt-3.5 text-base sm:text-lg leading-relaxed text-slate-600">
+                {t('about.body')}
+              </p>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-center">
-              <div className="rounded-2xl bg-ekvant-surface p-4">
-                <p className="text-2xl font-extrabold text-ekvant-royal">100%</p>
-                <p className="mt-1 text-xs font-medium text-slate-600">Verified Booking IDs</p>
+            <div className="grid grid-cols-2 gap-3.5 text-center">
+              <div className="rounded-2xl bg-ekvant-surface p-5">
+                <p className="text-3xl font-extrabold text-ekvant-royal">100%</p>
+                <p className="mt-1 text-xs sm:text-sm font-medium text-slate-600">
+                  Verified Booking IDs
+                </p>
               </div>
-              <div className="rounded-2xl bg-ekvant-surface p-4">
-                <p className="text-2xl font-extrabold text-ekvant-royal">Split &amp; Window</p>
-                <p className="mt-1 text-xs font-medium text-slate-600">All Major Brands</p>
+              <div className="rounded-2xl bg-ekvant-surface p-5">
+                <p className="text-xl sm:text-2xl font-extrabold text-ekvant-royal">
+                  Split &amp; Window
+                </p>
+                <p className="mt-1 text-xs sm:text-sm font-medium text-slate-600">
+                  All Major Brands
+                </p>
               </div>
-              <div className="col-span-2 rounded-2xl bg-ekvant-navy p-4 text-white">
-                <p className="text-xs font-semibold text-ekvant-cyan">Fast Doorstep AC Service</p>
-                <p className="mt-1 text-sm font-bold">Residential &amp; Commercial Specialists</p>
+              <div className="col-span-2 rounded-2xl bg-ekvant-navy p-5 text-white">
+                <p className="text-xs sm:text-sm font-semibold text-ekvant-cyan">
+                  Fast Doorstep AC Service
+                </p>
+                <p className="mt-1 text-base font-bold">
+                  Residential &amp; Commercial Specialists
+                </p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. OUR SERVICES (NO AC Repairing advertised at launch) */}
-      <section id="services" className="mx-auto max-w-7xl px-4 pb-14 sm:px-6">
+      {/* 3. OUR SERVICES */}
+      <section id="services" className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
         <div className="text-center">
-          <h2 className="text-2xl font-extrabold text-ekvant-navy sm:text-3xl">{t('services.title')}</h2>
-          <p className="mx-auto mt-2 max-w-2xl text-sm text-slate-600">{t('services.subtitle')}</p>
+          <h2 className="text-3xl font-extrabold text-ekvant-navy sm:text-4xl">
+            {t('services.title')}
+          </h2>
+          <p className="mx-auto mt-2.5 max-w-2xl text-base sm:text-lg text-slate-600">
+            {t('services.subtitle')}
+          </p>
         </div>
 
         <div className="mt-8 grid gap-6 md:grid-cols-3">
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="inline-flex rounded-2xl bg-ekvant-cyanSoft p-3 text-ekvant-royal">
+          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
+            <div className="inline-flex rounded-2xl bg-ekvant-cyanSoft p-3.5 text-ekvant-royal">
               <Wrench className="h-6 w-6" />
             </div>
-            <h3 className="mt-4 text-lg font-bold text-ekvant-navy">{t('services.installTitle')}</h3>
-            <p className="mt-2 text-sm text-slate-600">{t('services.installDesc')}</p>
+            <h3 className="mt-4 text-xl font-bold text-ekvant-navy">
+              {t('services.installTitle')}
+            </h3>
+            <p className="mt-2 text-sm sm:text-base leading-relaxed text-slate-600">
+              {t('services.installDesc')}
+            </p>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="inline-flex rounded-2xl bg-ekvant-cyanSoft p-3 text-ekvant-royal">
+          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
+            <div className="inline-flex rounded-2xl bg-ekvant-cyanSoft p-3.5 text-ekvant-royal">
               <Snowflake className="h-6 w-6" />
             </div>
-            <h3 className="mt-4 text-lg font-bold text-ekvant-navy">{t('services.serviceTitle')}</h3>
-            <p className="mt-2 text-sm text-slate-600">{t('services.serviceDesc')}</p>
+            <h3 className="mt-4 text-xl font-bold text-ekvant-navy">
+              {t('services.serviceTitle')}
+            </h3>
+            <p className="mt-2 text-sm sm:text-base leading-relaxed text-slate-600">
+              {t('services.serviceDesc')}
+            </p>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="inline-flex rounded-2xl bg-ekvant-cyanSoft p-3 text-ekvant-royal">
+          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
+            <div className="inline-flex rounded-2xl bg-ekvant-cyanSoft p-3.5 text-ekvant-royal">
               <Building2 className="h-6 w-6" />
             </div>
-            <h3 className="mt-4 text-lg font-bold text-ekvant-navy">{t('services.commercialTitle')}</h3>
-            <p className="mt-2 text-sm text-slate-600">{t('services.commercialDesc')}</p>
+            <h3 className="mt-4 text-xl font-bold text-ekvant-navy">
+              {t('services.commercialTitle')}
+            </h3>
+            <p className="mt-2 text-sm sm:text-base leading-relaxed text-slate-600">
+              {t('services.commercialDesc')}
+            </p>
           </div>
         </div>
       </section>
@@ -301,25 +431,30 @@ export function PublicHomePage() {
       </section>
 
       {/* 6. CUSTOMER REVIEWS */}
-      <section id="reviews" className="mx-auto max-w-7xl px-4 pb-14 sm:px-6">
-        <h2 className="text-center text-2xl font-extrabold text-ekvant-navy sm:text-3xl">{t('nav.reviews')}</h2>
+      <section id="reviews" className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
+        <h2 className="text-center text-3xl font-extrabold text-ekvant-navy sm:text-4xl">
+          {t('nav.reviews')}
+        </h2>
         {reviews.length === 0 ? (
-          <p className="mt-4 text-center text-sm text-slate-500">
+          <p className="mt-4 text-center text-sm sm:text-base text-slate-500">
             Verified customer ratings appear here automatically after completed services.
           </p>
         ) : (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {reviews.map((rev) => (
-              <div key={rev.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div
+                key={rev.id}
+                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              >
                 <div className="flex items-center gap-1 text-amber-400">
                   {Array.from({ length: rev.rating }).map((_, idx) => (
                     <Star key={idx} className="h-4 w-4 fill-amber-400" />
                   ))}
                 </div>
-                <p className="mt-3 text-sm text-slate-700">
+                <p className="mt-3 text-sm sm:text-base text-slate-700">
                   {rev.comments || 'Great service experience with EKVANT AC SERVICE.'}
                 </p>
-                <p className="mt-3 text-xs font-semibold text-ekvant-navy">
+                <p className="mt-3 text-xs sm:text-sm font-semibold text-ekvant-navy">
                   {rev.customer_first_name} • {rev.area} ({rev.service_type})
                 </p>
               </div>
@@ -330,29 +465,38 @@ export function PublicHomePage() {
 
       {/* 7. FAQ */}
       <section id="faq" className="mx-auto max-w-5xl px-4 pb-14 sm:px-6">
-        <h2 className="text-center text-2xl font-extrabold text-ekvant-navy sm:text-3xl">{t('faq.title')}</h2>
-        <div className="mt-6 space-y-3">
+        <h2 className="text-center text-3xl font-extrabold text-ekvant-navy sm:text-4xl">
+          {t('faq.title')}
+        </h2>
+        <div className="mt-6 space-y-3.5">
           {faqItems.map((item, idx) => (
-            <div key={idx} className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h3 className="text-sm font-bold text-ekvant-navy sm:text-base">{item.q}</h3>
-              <p className="mt-1.5 text-sm text-slate-600">{item.a}</p>
+            <div key={idx} className="rounded-2xl border border-slate-200 bg-white p-6">
+              <h3 className="text-base font-bold text-ekvant-navy sm:text-lg">{item.q}</h3>
+              <p className="mt-1.5 text-sm sm:text-base text-slate-600">{item.a}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* 8. CONTACT US */}
-      <section id="contact" className="mx-auto max-w-7xl px-4 pb-14 sm:px-6">
+      <section id="contact" className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
         <div className="ekvant-gradient rounded-3xl p-6 text-white sm:p-10">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-ekvant-cyan">Business</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-ekvant-cyan">
+                Business
+              </p>
               <p className="mt-1 text-lg font-bold">{liveName}</p>
-              <p className="text-xs text-slate-300">Powered by {liveParent}</p>
+              <p className="text-xs sm:text-sm text-slate-300">Powered by {liveParent}</p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-ekvant-cyan">Customer Care &amp; WhatsApp</p>
-              <a href={`tel:${livePhone}`} className="mt-1 flex items-center gap-2 text-base font-bold hover:underline">
+              <p className="text-xs font-semibold uppercase tracking-wider text-ekvant-cyan">
+                Customer Care &amp; WhatsApp
+              </p>
+              <a
+                href={`tel:${livePhone}`}
+                className="mt-1 flex items-center gap-2 text-base font-bold hover:underline"
+              >
                 <PhoneCall className="h-4 w-4 text-ekvant-cyan" />
                 {livePhone}
               </a>
@@ -360,25 +504,29 @@ export function PublicHomePage() {
                 href={buildWhatsAppLink(liveWhatsapp)}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-1 inline-flex items-center gap-1.5 text-xs text-emerald-300 hover:underline"
+                className="mt-1 inline-flex items-center gap-1.5 text-xs sm:text-sm text-emerald-300 hover:underline"
               >
-                <MessageCircle className="h-3.5 w-3.5" />
+                <MessageCircle className="h-4 w-4" />
                 Chat on WhatsApp ({liveWhatsapp})
               </a>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-ekvant-cyan">Official Email</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-ekvant-cyan">
+                Official Email
+              </p>
               <a
                 href={`mailto:${liveEmail}`}
-                className="mt-1 flex items-center gap-2 text-sm font-semibold break-all hover:underline"
+                className="mt-1 flex items-center gap-2 text-sm sm:text-base font-semibold break-all hover:underline"
               >
                 <Mail className="h-4 w-4 shrink-0 text-ekvant-cyan" />
                 {liveEmail}
               </a>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-ekvant-cyan">Location</p>
-              <p className="mt-1 flex items-start gap-2 text-sm font-semibold">
+              <p className="text-xs font-semibold uppercase tracking-wider text-ekvant-cyan">
+                Location
+              </p>
+              <p className="mt-1 flex items-start gap-2 text-sm sm:text-base font-semibold">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ekvant-cyan" />
                 {liveLocation}
               </p>
@@ -388,28 +536,39 @@ export function PublicHomePage() {
       </section>
 
       {/* 9 & 10. PRIVACY POLICY & TERMS AND CONDITIONS */}
-      <section id="legal" className="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
+      <section id="legal" className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
         <div className="grid gap-6 md:grid-cols-2">
           <div id="privacy" className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h3 className="text-base font-bold text-ekvant-navy">{t('legal.privacyTitle')}</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">{t('legal.privacyBody')}</p>
+            <h3 className="text-base sm:text-lg font-bold text-ekvant-navy">
+              {t('legal.privacyTitle')}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">{t('legal.privacyBody')}</p>
           </div>
           <div id="terms" className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h3 className="text-base font-bold text-ekvant-navy">{t('legal.termsTitle')}</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">{t('legal.termsBody')}</p>
+            <h3 className="text-base sm:text-lg font-bold text-ekvant-navy">
+              {t('legal.termsTitle')}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">{t('legal.termsBody')}</p>
           </div>
         </div>
       </section>
 
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-6">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-center sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-center sm:flex-row sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <img src={BUSINESS_INFO.logoPath} alt={BUSINESS_INFO.name} className="h-8 w-auto" />
-            <span className="text-xs font-semibold text-ekvant-navy">{BUSINESS_INFO.footerBranding}</span>
+            <img
+              src={BUSINESS_INFO.logoPath}
+              alt={BUSINESS_INFO.name}
+              className="h-8 w-auto"
+            />
+            <span className="text-xs sm:text-sm font-semibold text-ekvant-navy">
+              {BUSINESS_INFO.footerBranding}
+            </span>
           </div>
-          <p className="text-xs text-slate-500">
-            © {new Date().getFullYear()} {BUSINESS_INFO.name} • {BUSINESS_INFO.location} • {t('footer.rights')}
+          <p className="text-xs sm:text-sm text-slate-500">
+            © {new Date().getFullYear()} {BUSINESS_INFO.name} • {BUSINESS_INFO.location} •{' '}
+            {t('footer.rights')}
           </p>
         </div>
       </footer>
