@@ -158,8 +158,10 @@ export function exportInvoicePdf(inv: Invoice) {
     rows.push(['3', 'Discount Applied', `- ${fmt(inv.discount)}`]);
   }
   const subtotal = Math.max(0, Number(inv.service_charge || 0) + Number(inv.material_charge || 0) - Number(inv.discount || 0));
+  if (inv.notes) {
+    rows.push(['', `Details: ${inv.notes}`, '']);
+  }
   rows.push(['', 'Subtotal', fmt(subtotal)]);
-  rows.push(['', `Tax (${Number(inv.tax_rate)}%)`, fmt(inv.tax_amount)]);
   rows.push(['', 'GRAND TOTAL', fmt(inv.total_amount)]);
   rows.push(['', 'Amount Paid', fmt(inv.paid_amount)]);
   rows.push(['', 'PENDING BALANCE', fmt(inv.pending_amount)]);

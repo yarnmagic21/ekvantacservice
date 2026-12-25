@@ -24,6 +24,7 @@ export function AdminMechanicsPage() {
     full_name: '',
     mobile: '',
     password: '',
+    aadhaar_number: '',
     address: '',
     experience_years: 2,
     skills: 'Split AC, Window AC',
@@ -79,6 +80,15 @@ export function AdminMechanicsPage() {
       setErrorMsg('Password must be at least 8 characters.');
       return;
     }
+    const cleanAadhaar = form.aadhaar_number.replace(/\D/g, '');
+    if (!/^\d{12}$/.test(cleanAadhaar)) {
+      setErrorMsg('Aadhaar Card Number must be a valid 12-digit number.');
+      return;
+    }
+
+    const addressWithAadhaar = form.address.trim()
+      ? `${form.address.trim()} | Aadhaar: ${cleanAadhaar}`
+      : `Aadhaar: ${cleanAadhaar}`;
 
     setSaving(true);
     const { error } = await invokeFunction('manage-staff', {
@@ -87,7 +97,7 @@ export function AdminMechanicsPage() {
       full_name: form.full_name.trim(),
       mobile: cleanMobile,
       password: form.password,
-      address: form.address,
+      address: addressWithAadhaar,
       experience_years: form.experience_years,
       skills: form.skills.split(',').map((s) => s.trim()).filter(Boolean),
       service_area: form.service_area,
@@ -105,6 +115,7 @@ export function AdminMechanicsPage() {
       full_name: '',
       mobile: '',
       password: '',
+      aadhaar_number: '',
       address: '',
       experience_years: 2,
       skills: 'Split AC, Window AC',
@@ -154,10 +165,16 @@ export function AdminMechanicsPage() {
     e.preventDefault();
     if (!editing) return;
     setErrorMsg(null);
+    const cleanEditMobile = normalizeMobile(editing.mobile);
+    if (!isValidIndianMobile(cleanEditMobile)) {
+      setErrorMsg('Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.');
+      return;
+    }
     const { error } = await supabase
       .from('staff_profiles')
       .update({
-        full_name: editing.full_name,
+        full_name: editing.full_name.trim(),
+        mobile: cleanEditMobile,
         address: editing.address,
         experience_years: editing.experience_years,
         service_area: editing.service_area,
@@ -249,6 +266,19 @@ export function AdminMechanicsPage() {
             />
           </div>
           <div>
+            <label className="block text-xs font-semibold text-slate-600">Aadhaar Card Number (12 digits) *</label>
+            <input
+              type="text"
+              inputMode="numeric"
+              required
+              maxLength={12}
+              placeholder="12-digit Aadhaar number"
+              value={form.aadhaar_number}
+              onChange={(e) => setForm({ ...form, aadhaar_number: e.target.value.replace(/\D/g, '').slice(0, 12) })}
+              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
             <label className="block text-xs font-semibold text-slate-600">Address</label>
             <input
               type="text"
@@ -297,7 +327,7 @@ export function AdminMechanicsPage() {
               type="number"
               min={0}
               value={form.commission_value}
-              onChange={(e) => setForm({ ...form, commission_value: Number(e.target.value) })}
+              onChange={(e) => setForm({ ...form, commission_value: e.target.value === '' ? ('' as unknown as number) : Number(e.target.value) })}
               className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
             />
           </div>
@@ -325,6 +355,11 @@ export function AdminMechanicsPage() {
                     <StatusBadge status={m.is_active ? m.availability_status : 'Inactive'} />
                   </div>
                   <p className="text-xs text-slate-600">{m.mobile} • {m.service_area || 'All Areas'}</p>
+                  {m.address?.match(/Aadhaar:\s*(\d{12})/)?.[1] && (
+                    <p className="mt-0.5 text-xs font-semibold text-slate-700">
+                      Aadhaar (Admin Only): {m.address.match(/Aadhaar:\s*(\d{12})/)?.[1]}
+                    </p>
+                  )}
                   <p className="mt-1 text-xs text-slate-500">
                     Skills: {m.skills.join(', ') || 'AC Installation & Servicing'} • Exp: {m.experience_years} yrs
                   </p>
@@ -384,6 +419,15 @@ export function AdminMechanicsPage() {
               required
               value={editing.full_name}
               onChange={(e) => setEditing({ ...editing, full_name: e.target.value })}
+              placeholder="Full Name"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+            />
+            <input
+              type="tel"
+              required
+              value={editing.mobile}
+              onChange={(e) => setEditing({ ...editing, mobile: e.target.value })}
+              placeholder="10-digit Mobile Number"
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
             />
             <select
@@ -415,7 +459,7 @@ export function AdminMechanicsPage() {
                 type="number"
                 min={0}
                 value={editing.commission_value}
-                onChange={(e) => setEditing({ ...editing, commission_value: Number(e.target.value) })}
+                onChange={(e) => setEditing({ ...editing, commission_value: e.target.value === '' ? ('' as unknown as number) : Number(e.target.value) })}
                 className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
               />
             </div>

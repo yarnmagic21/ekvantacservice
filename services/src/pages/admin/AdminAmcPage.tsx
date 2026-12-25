@@ -111,15 +111,15 @@ export function AdminAmcPage() {
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-600">AC Units Covered</label>
-            <input type="number" min={1} value={form.ac_units_count} onChange={(e) => setForm({ ...form, ac_units_count: Number(e.target.value) })} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm" />
+            <input type="number" min={1} value={form.ac_units_count} onChange={(e) => setForm({ ...form, ac_units_count: e.target.value === '' ? ('' as unknown as number) : Number(e.target.value) })} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm" />
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-600">Included Service Visits</label>
-            <input type="number" min={1} value={form.included_visits} onChange={(e) => setForm({ ...form, included_visits: Number(e.target.value) })} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm" />
+            <input type="number" min={1} value={form.included_visits} onChange={(e) => setForm({ ...form, included_visits: e.target.value === '' ? ('' as unknown as number) : Number(e.target.value) })} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm" />
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-600">Contract Amount (₹)</label>
-            <input type="number" min={0} value={form.contract_amount} onChange={(e) => setForm({ ...form, contract_amount: Number(e.target.value) })} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm" />
+            <input type="number" min={0} value={form.contract_amount} onChange={(e) => setForm({ ...form, contract_amount: e.target.value === '' ? ('' as unknown as number) : Number(e.target.value) })} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm" />
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-600">Service Frequency</label>

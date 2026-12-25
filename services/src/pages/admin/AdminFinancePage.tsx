@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus, IndianRupee, FileDown, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Plus, IndianRupee, FileDown, CheckCircle2, AlertCircle, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useRealtimeSync } from '../../hooks/useRealtimeSync';
 import { useAuth } from '../../context/AuthContext';
@@ -106,6 +106,25 @@ export function AdminFinancePage() {
   }, []);
 
   useRealtimeSync(['invoices', 'payments', 'mechanic_commissions', 'expenses', 'bookings'], load);
+
+  const autofillFromBooking = async (bookingId: string) => {
+    if (!bookingId) return;
+    const { data: jobDetail } = await supabase
+      .from('booking_job_details')
+      .select('parts_used, completion_notes')
+      .eq('booking_id', bookingId)
+      .maybeSingle();
+    const parts = (jobDetail?.parts_used as Array<{ name: string; qty: number; cost: number }> | null) ?? [];
+    if (parts.length > 0) {
+      const matTotal = parts.reduce((s, p) => s + (Number(p.qty) || 1) * (Number(p.cost) || 0), 0);
+      const partsText = parts.map((p) => `${p.name} x${Number(p.qty) || 1} (₹${Number(p.cost) || 0})`).join(', ');
+      setInvForm((prev) => ({
+        ...prev,
+        material_charge: matTotal,
+        notes: `Parts: ${partsText}`,
+      }));
+    }
+  };
 
   const previewTotals = computeInvoiceAmounts({
     serviceCharge: Number(invForm.service_charge) || 0,
@@ -384,14 +403,21 @@ export function AdminFinancePage() {
                       ) : (
                         <select
                           value={invForm.customer_id}
-                          onChange={(e) => setInvForm({ ...invForm, customer_id: e.target.value })}
+                          onChange={(e) => {
+                            const cid = e.target.value;
+                            setInvForm({ ...invForm, customer_id: cid });
+                            const custBooking = bookings.find((b) => b.customer_id === cid);
+                            if (custBooking) autofillFromBooking(custBooking.id);
+                          }}
                           className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                           required
                         >
-                          <option value="">Select Customer...</option>
-                          {customers.map((c) => (
-                            <option key={c.id} value={c.id}>{c.full_name} ({c.mobile})</option>
-                          ))}
+                          <option value="">Select Customer (Invoice Pending)...</option>
+                          {customers
+                            .filter((c) => !invoices.some((inv) => inv.customer_id === c.id))
+                            .map((c) => (
+                              <option key={c.id} value={c.id}>{c.full_name} ({c.mobile})</option>
+                            ))}
                         </select>
                       )}
                     </div>
@@ -445,14 +471,14 @@ export function AdminFinancePage() {
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-4">
+              <div className="grid gap-3 sm:grid-cols-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600">Service Charge (₹)</label>
                   <input
                     type="number"
                     min={0}
                     value={invForm.service_charge}
-                    onChange={(e) => setInvForm({ ...invForm, service_charge: Number(e.target.value) })}
+                    onChange={(e) => setInvForm({ ...invForm, service_charge: e.target.value === '' ? ('' as unknown as number) : Number(e.target.value) })}
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>
@@ -462,7 +488,7 @@ export function AdminFinancePage() {
                     type="number"
                     min={0}
                     value={invForm.material_charge}
-                    onChange={(e) => setInvForm({ ...invForm, material_charge: Number(e.target.value) })}
+                    onChange={(e) => setInvForm({ ...invForm, material_charge: e.target.value === '' ? ('' as unknown as number) : Number(e.target.value) })}
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>
@@ -472,19 +498,7 @@ export function AdminFinancePage() {
                     type="number"
                     min={0}
                     value={invForm.discount}
-                    onChange={(e) => setInvForm({ ...invForm, discount: Number(e.target.value) })}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600">Tax Rate (%)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    step="0.01"
-                    value={invForm.tax_rate}
-                    onChange={(e) => setInvForm({ ...invForm, tax_rate: Number(e.target.value) })}
+                    onChange={(e) => setInvForm({ ...invForm, discount: e.target.value === '' ? ('' as unknown as number) : Number(e.target.value) })}
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>
@@ -492,7 +506,7 @@ export function AdminFinancePage() {
 
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ekvant-surface px-4 py-3 text-xs">
                 <span>
-                  Subtotal: <strong>{formatINR(previewTotals.subtotal)}</strong> • Tax: <strong>{formatINR(previewTotals.taxAmount)}</strong> • Invoice Total:{' '}
+                  Subtotal: <strong>{formatINR(previewTotals.subtotal)}</strong> • Invoice Total:{' '}
                   <strong className="text-sm text-ekvant-navy">{formatINR(previewTotals.totalAmount)}</strong>
                 </span>
                 <div className="flex gap-2">
@@ -521,6 +535,9 @@ export function AdminFinancePage() {
                   <p className="mt-1 text-xs font-semibold text-ekvant-navy">
                     Total: {formatINR(inv.total_amount)} • Paid: {formatINR(inv.paid_amount)} • Pending: {formatINR(inv.pending_amount)}
                   </p>
+                  {inv.notes && (
+                    <p className="mt-0.5 text-[11px] text-slate-600">{inv.notes}</p>
+                  )}
                 </div>
                 <div className="flex gap-2">
                   {inv.pending_amount > 0 && inv.status !== 'Void' && (
@@ -543,6 +560,23 @@ export function AdminFinancePage() {
                   >
                     <FileDown className="h-3.5 w-3.5" />
                     PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!window.confirm(`Delete invoice ${inv.invoice_number}? Booking & customer details will remain safe.`)) return;
+                      const { error } = await supabase.from('invoices').delete().eq('id', inv.id);
+                      if (error) setErrorMsg(error.message);
+                      else {
+                        setSuccessMsg(`Invoice ${inv.invoice_number} deleted.`);
+                        load();
+                      }
+                    }}
+                    className="inline-flex items-center gap-1 rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                    title="Delete Invoice Only"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete
                   </button>
                 </div>
               </div>
@@ -640,7 +674,7 @@ export function AdminFinancePage() {
                 max={payModal.pending_amount}
                 required
                 value={payForm.amount}
-                onChange={(e) => setPayForm({ ...payForm, amount: Number(e.target.value) })}
+                onChange={(e) => setPayForm({ ...payForm, amount: e.target.value === '' ? ('' as unknown as number) : Number(e.target.value) })}
                 className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
               />
             </div>

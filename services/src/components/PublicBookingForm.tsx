@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, PhoneCall, MessageCircle, AlertCircle } from 'lucide-react';
+import { CheckCircle2, PhoneCall, MessageCircle, AlertCircle, MapPin, Loader2, X } from 'lucide-react';
 import { invokeFunction } from '../lib/invokeFunction';
 import { supabase } from '../lib/supabase';
 import {
@@ -33,6 +33,10 @@ export function PublicBookingForm({ source = 'website' }: { source?: 'website' |
   const [unitCount, setUnitCount] = useState(1);
   const [address, setAddress] = useState('');
   const [area, setArea] = useState('');
+  const [pincode, setPincode] = useState('');
+  const [locationCoords, setLocationCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
   const [livePhone, setLivePhone] = useState<string>(BUSINESS_INFO.phone);
   const [liveWhatsapp, setLiveWhatsapp] = useState<string>(BUSINESS_INFO.whatsapp);
   const [landmark, setLandmark] = useState('');
@@ -68,6 +72,16 @@ export function PublicBookingForm({ source = 'website' }: { source?: 'website' |
       setError('Alternate mobile number must be a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.');
       return;
     }
+    const cleanPincode = pincode.trim();
+    if (!/^\d{6}$/.test(cleanPincode)) {
+      setError('Please enter a valid 6-digit Pincode.');
+      return;
+    }
+
+    const areaWithPincode = cleanPincode ? `${area.trim()} - ${cleanPincode}` : area.trim();
+    const notesWithLocation = locationCoords
+      ? `${notes.trim() ? `${notes.trim()}\n` : ''}Map Location: https://maps.google.com/?q=${locationCoords.lat},${locationCoords.lng}`
+      : notes;
 
     setSubmitting(true);
     try {
@@ -80,11 +94,11 @@ export function PublicBookingForm({ source = 'website' }: { source?: 'website' |
         ac_type: acType,
         unit_count: unitCount,
         address,
-        area,
+        area: areaWithPincode,
         landmark,
         preferred_date: preferredDate,
         preferred_slot: preferredSlot,
-        notes,
+        notes: notesWithLocation,
         source,
       });
 
@@ -269,7 +283,7 @@ export function PublicBookingForm({ source = 'website' }: { source?: 'website' |
             max={200}
             required
             value={unitCount}
-            onChange={(e) => setUnitCount(Number(e.target.value) || 1)}
+            onChange={(e) => setUnitCount(e.target.value === '' ? ('' as unknown as number) : Number(e.target.value))}
             className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-ekvant-royal focus:outline-none"
           />
         </div>
@@ -307,6 +321,85 @@ export function PublicBookingForm({ source = 'website' }: { source?: 'website' |
             placeholder="Near Temple / School / Square"
             className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-ekvant-royal focus:outline-none"
           />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-slate-700">Pincode *</label>
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={6}
+            required
+            value={pincode}
+            onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            placeholder="e.g. 457001"
+            className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-ekvant-royal focus:outline-none"
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label className="block text-xs font-semibold text-slate-700">Exact Map Location (Optional)</label>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={locating}
+              onClick={() => {
+                setLocationError(null);
+                if (!navigator.geolocation) {
+                  setLocationError('Location is not supported by your browser.');
+                  return;
+                }
+                setLocating(true);
+                navigator.geolocation.getCurrentPosition(
+                  (pos) => {
+                    setLocationCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+                    setLocating(false);
+                  },
+                  () => {
+                    setLocationError('Unable to fetch location. Please allow location permission.');
+                    setLocating(false);
+                  },
+                  { enableHighAccuracy: true, timeout: 10000 },
+                );
+              }}
+              className="inline-flex items-center gap-2 rounded-xl border border-ekvant-royal/30 bg-ekvant-surface px-3.5 py-2 text-xs font-semibold text-ekvant-navy hover:bg-ekvant-cyanSoft/40 disabled:opacity-60"
+            >
+              {locating ? <Loader2 className="h-4 w-4 animate-spin text-ekvant-royal" /> : <MapPin className="h-4 w-4 text-ekvant-royal" />}
+              {locating ? 'Getting Location...' : locationCoords ? 'Update Current Location (GPS)' : 'Use My Current Location (GPS)'}
+            </button>
+            {locationCoords && (
+              <button
+                type="button"
+                onClick={() => setLocationCoords(null)}
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50"
+              >
+                <X className="h-3.5 w-3.5" />
+                Clear
+              </button>
+            )}
+          </div>
+          {locationError && <p className="mt-1.5 text-xs text-rose-600">{locationError}</p>}
+          {locationCoords && (
+            <div className="mt-2 overflow-hidden rounded-xl border border-emerald-200 bg-emerald-50/40">
+              <div className="flex items-center justify-between px-3 py-1.5 text-xs text-emerald-800">
+                <span className="font-semibold">Location pinned ({locationCoords.lat.toFixed(5)}, {locationCoords.lng.toFixed(5)})</span>
+                <a
+                  href={`https://maps.google.com/?q=${locationCoords.lat},${locationCoords.lng}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-ekvant-royal underline"
+                >
+                  Open in Maps
+                </a>
+              </div>
+              <iframe
+                title="Selected Location Map"
+                src={`https://www.openstreetmap.org/export/embed.html?bbox=${locationCoords.lng - 0.005},${locationCoords.lat - 0.005},${locationCoords.lng + 0.005},${locationCoords.lat + 0.005}&layer=mapnik&marker=${locationCoords.lat},${locationCoords.lng}`}
+                className="h-40 w-full border-0"
+                loading="lazy"
+              />
+            </div>
+          )}
         </div>
 
         <div>

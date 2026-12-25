@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   CalendarCheck2,
+  CalendarDays,
   Wrench,
   Users,
   Building2,
@@ -13,9 +14,25 @@ import { supabase } from '../../lib/supabase';
 import { useRealtimeSync } from '../../hooks/useRealtimeSync';
 import { formatINR } from '../../lib/formatters';
 import { QrBookingCard } from '../../components/QrBookingCard';
+import { StatusBadge } from '../../components/StatusBadge';
 
 export function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
+  const [calendarDate, setCalendarDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [allBookings, setAllBookings] = useState<
+    Array<{
+      id: string;
+      booking_code: string;
+      status: string;
+      preferred_date: string;
+      preferred_slot: string;
+      service_type: string;
+      area: string;
+      customer?: { full_name: string; mobile: string } | null;
+    }>
+  >([]);
+  const [monthlyStats, setMonthlyStats] = useState<Array<{ key: string; label: string; bookings: number; revenue: number }>>([]);
+  const [yearlyStats, setYearlyStats] = useState<Array<{ year: string; bookings: number; revenue: number }>>([]);
   const [kpi, setKpi] = useState({
     totalBookings: 0,
     todayBookings: 0,
@@ -52,7 +69,7 @@ export function AdminDashboardPage() {
         expensesRes,
         amcRes,
       ] = await Promise.all([
-        supabase.from('bookings').select('id, status, preferred_date'),
+        supabase.from('bookings').select('id, booking_code, status, preferred_date, preferred_slot, service_type, area, customer:customers(full_name, mobile)'),
         supabase.from('staff_profiles').select('id, role, availability_status, is_active'),
         supabase.from('customers').select('id', { count: 'exact', head: true }),
         supabase.from('commercial_clients').select('id', { count: 'exact', head: true }),
@@ -88,6 +105,60 @@ export function AdminDashboardPage() {
 
       const totalExpensesAll = expList.reduce((s, e) => s + Number(e.amount), 0);
       const totalRevenueAll = payList.reduce((s, p) => s + Number(p.amount), 0);
+
+      setAllBookings((bList as unknown as typeof allBookings) ?? []);
+
+      // Monthly & Yearly aggregation
+      const monthMap = new Map<string, { bookings: number; revenue: number }>();
+      const yearMap = new Map<string, { bookings: number; revenue: number }>();
+      for (const b of bList) {
+        const d = b.preferred_date || '';
+        if (d.length >= 7) {
+          const mk = d.slice(0, 7);
+          const curM = monthMap.get(mk) ?? { bookings: 0, revenue: 0 };
+          curM.bookings += 1;
+          monthMap.set(mk, curM);
+        }
+        if (d.length >= 4) {
+          const yk = d.slice(0, 4);
+          const curY = yearMap.get(yk) ?? { bookings: 0, revenue: 0 };
+          curY.bookings += 1;
+          yearMap.set(yk, curY);
+        }
+      }
+      for (const p of payList) {
+        const d = (p.paid_at ?? '').slice(0, 10);
+        const amt = Number(p.amount) || 0;
+        if (d.length >= 7) {
+          const mk = d.slice(0, 7);
+          const curM = monthMap.get(mk) ?? { bookings: 0, revenue: 0 };
+          curM.revenue += amt;
+          monthMap.set(mk, curM);
+        }
+        if (d.length >= 4) {
+          const yk = d.slice(0, 4);
+          const curY = yearMap.get(yk) ?? { bookings: 0, revenue: 0 };
+          curY.revenue += amt;
+          yearMap.set(yk, curY);
+        }
+      }
+
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      setMonthlyStats(
+        Array.from(monthMap.entries())
+          .sort((a, b) => b[0].localeCompare(a[0]))
+          .slice(0, 12)
+          .map(([key, val]) => {
+            const [yr, mo] = key.split('-');
+            const mIdx = Number(mo) - 1;
+            return { key, label: `${monthNames[mIdx] ?? mo} ${yr}`, ...val };
+          }),
+      );
+      setYearlyStats(
+        Array.from(yearMap.entries())
+          .sort((a, b) => b[0].localeCompare(a[0]))
+          .map(([year, val]) => ({ year, ...val })),
+      );
 
       setKpi({
         totalBookings: bList.length,
@@ -155,13 +226,84 @@ export function AdminDashboardPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-bold text-ekvant-navy">Owner Control Summary</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            All payments are tracked strictly under EKVANT AC SERVICE. Use the sidebar modules to dispatch mechanics, manage commercial AC inventories &amp; AMCs, review Customer Care escalations, and export PDF/CSV reports.
-          </p>
+        <div className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <CalendarDays className="h-5 w-5 text-ekvant-royal" />
+              <h2 className="text-base font-bold text-ekvant-navy">Booking Calendar</h2>
+            </div>
+            <input
+              type="date"
+              value={calendarDate}
+              onChange={(e) => setCalendarDate(e.target.value)}
+              className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-ekvant-navy"
+            />
+          </div>
+          {(() => {
+            const dayBookings = allBookings.filter((b) => b.preferred_date === calendarDate);
+            if (dayBookings.length === 0) {
+              return <p className="text-xs text-slate-500">No bookings scheduled for {calendarDate}.</p>;
+            }
+            return (
+              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                {dayBookings.map((b) => (
+                  <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ekvant-surface p-3 text-xs">
+                    <div>
+                      <p className="font-bold text-ekvant-navy">
+                        {b.booking_code} • {b.customer?.full_name || 'Customer'} ({b.customer?.mobile || ''})
+                      </p>
+                      <p className="text-slate-600">
+                        {b.service_type} • {b.preferred_slot} • {b.area}
+                      </p>
+                    </div>
+                    <StatusBadge status={b.status} />
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
         </div>
         <QrBookingCard compact />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
+          <h2 className="text-base font-bold text-ekvant-navy">Month-wise Bookings &amp; Revenue</h2>
+          {monthlyStats.length === 0 ? (
+            <p className="text-xs text-slate-500">No monthly data yet.</p>
+          ) : (
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {monthlyStats.map((m) => (
+                <div key={m.key} className="flex items-center justify-between rounded-xl bg-ekvant-surface px-4 py-2.5 text-xs">
+                  <span className="font-bold text-ekvant-navy">{m.label}</span>
+                  <div className="flex items-center gap-4">
+                    <span className="text-slate-600">{m.bookings} bookings</span>
+                    <span className="font-extrabold text-emerald-700">{formatINR(m.revenue)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
+          <h2 className="text-base font-bold text-ekvant-navy">Year-wise Bookings &amp; Revenue</h2>
+          {yearlyStats.length === 0 ? (
+            <p className="text-xs text-slate-500">No yearly data yet.</p>
+          ) : (
+            <div className="space-y-2">
+              {yearlyStats.map((y) => (
+                <div key={y.year} className="flex items-center justify-between rounded-xl bg-ekvant-surface px-4 py-2.5 text-xs">
+                  <span className="font-bold text-ekvant-navy">{y.year}</span>
+                  <div className="flex items-center gap-4">
+                    <span className="text-slate-600">{y.bookings} bookings</span>
+                    <span className="font-extrabold text-emerald-700">{formatINR(y.revenue)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

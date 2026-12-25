@@ -204,7 +204,7 @@ export function AdminSettingsPage() {
               min={0}
               max={100}
               value={settings.default_tax_rate}
-              onChange={(e) => setSettings({ ...settings, default_tax_rate: Number(e.target.value) })}
+              onChange={(e) => setSettings({ ...settings, default_tax_rate: e.target.value === '' ? ('' as unknown as number) : Number(e.target.value) })}
               className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
             />
           </div>
@@ -240,7 +240,7 @@ export function AdminSettingsPage() {
                 type="number"
                 min={0}
                 value={item.base_price}
-                onChange={(e) => updateCatalogPrice(item.id, Number(e.target.value) || 0)}
+                onChange={(e) => updateCatalogPrice(item.id, e.target.value === '' ? ('' as unknown as number) : Number(e.target.value))}
                 className="w-32 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold"
               />
             </div>

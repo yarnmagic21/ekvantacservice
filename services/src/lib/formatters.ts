@@ -72,7 +72,16 @@ export function buildWhatsAppLink(mobile: string, message?: string): string {
   return `https://wa.me/91${clean}${text}`;
 }
 
-export function buildGoogleMapsLink(address: string, area?: string, landmark?: string | null): string {
+export function buildGoogleMapsLink(
+  address: string,
+  area?: string,
+  landmark?: string | null,
+  notes?: string | null,
+): string {
+  const gpsMatch = notes?.match(/https:\/\/maps\.google\.com\/\?q=(-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?)/);
+  if (gpsMatch?.[1]) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gpsMatch[1])}`;
+  }
   const query = [address, area, landmark, 'India']
     .filter(Boolean)
     .join(', ');

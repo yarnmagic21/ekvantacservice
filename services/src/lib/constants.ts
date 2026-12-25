@@ -9,6 +9,13 @@ export const BUSINESS_INFO = {
   logoPath: '/ekvant-logo.jpg',
 } as const;
 
+export const SIMPLE_BOOKING_STATUSES = [
+  'Confirmed',
+  'Cancelled',
+  'Completed',
+  'Rescheduled',
+] as const;
+
 export const BOOKING_STATUSES = [
   'New Booking',
   'Customer Care Confirmation',

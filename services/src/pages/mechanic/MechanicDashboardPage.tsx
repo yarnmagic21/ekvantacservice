@@ -132,7 +132,7 @@ export function MechanicDashboardPage() {
           </a>
         )}
         <a
-          href={buildGoogleMapsLink(b.address, b.area, b.landmark)}
+          href={buildGoogleMapsLink(b.address, b.area, b.landmark, b.notes)}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1 rounded-xl border border-ekvant-cyan/60 bg-ekvant-cyanSoft/40 px-3 py-1.5 text-xs font-semibold text-ekvant-navy"

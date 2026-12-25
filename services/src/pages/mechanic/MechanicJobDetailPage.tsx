@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Camera, MapPin, PhoneCall, Plus, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Camera, MapPin, PhoneCall, Plus, CheckCircle2, IndianRupee, QrCode } from 'lucide-react';
+import { QRCodeCanvas } from 'qrcode.react';
 import { supabase } from '../../lib/supabase';
 import { useRealtimeSync } from '../../hooks/useRealtimeSync';
 import { useAuth } from '../../context/AuthContext';
-import { buildGoogleMapsLink } from '../../lib/formatters';
+import { buildGoogleMapsLink, formatINR } from '../../lib/formatters';
 import type { Booking, BookingJobDetails, BookingStatus } from '../../lib/types';
 import { StatusBadge } from '../../components/StatusBadge';
 
@@ -16,6 +17,9 @@ export function MechanicJobDetailPage() {
   const [booking, setBooking] = useState<Booking | null>(null);
   const [details, setDetails] = useState<BookingJobDetails | null>(null);
   const [parts, setParts] = useState<Array<{ name: string; qty: number; cost: number }>>([]);
+  const [serviceCharge, setServiceCharge] = useState<number>(0);
+  const [paymentMode, setPaymentMode] = useState<'Cash' | 'UPI'>('Cash');
+  const [paymentAmount, setPaymentAmount] = useState<number>(0);
   const [notes, setNotes] = useState('');
   const [customerConfName, setCustomerConfName] = useState('');
   const [customerConfirmed, setCustomerConfirmed] = useState(false);
@@ -95,14 +99,58 @@ export function MechanicJobDetailPage() {
       await ensureJobDetails({ started_at: new Date().toISOString() });
       await supabase.from('staff_profiles').update({ availability_status: 'In Field' }).eq('id', profile.id);
     } else if (nextStatus === 'Completed') {
+      const cleanParts = parts.filter((p) => p.name.trim());
+      const partsTotal = cleanParts.reduce((s, p) => s + (Number(p.qty) || 1) * (Number(p.cost) || 0), 0);
+      const svcCharge = Number(serviceCharge) || 0;
+      const finalTotal = svcCharge + partsTotal;
+      const paidAmt = Number(paymentAmount) || finalTotal;
+
       await ensureJobDetails({
-        parts_used: parts,
+        parts_used: cleanParts,
         completion_notes: notes,
         customer_confirmation_name: customerConfName || booking.customer?.full_name || 'Customer',
         customer_confirmed: true,
         customer_confirmed_at: new Date().toISOString(),
         completed_at: new Date().toISOString(),
       });
+
+      // Auto-generate invoice from mechanic payment
+      const ym = new Date().toISOString().slice(0, 7).replace('-', '');
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      const pendingAmt = Math.max(0, finalTotal - paidAmt);
+      const invStatus = pendingAmt === 0 ? 'Paid' : paidAmt > 0 ? 'Partial' : 'Unpaid';
+      const partsSummary = cleanParts.map((p) => `${p.name} x${Number(p.qty) || 1} (₹${Number(p.cost) || 0})`).join(', ');
+
+      const { data: createdInv } = await supabase
+        .from('invoices')
+        .insert({
+          invoice_number: `EKV-INV-${ym}-${rand}`,
+          booking_id: booking.id,
+          customer_id: booking.customer_id,
+          service_charge: svcCharge,
+          material_charge: partsTotal,
+          discount: 0,
+          tax_rate: 0,
+          tax_amount: 0,
+          subtotal: finalTotal,
+          total_amount: finalTotal,
+          paid_amount: paidAmt,
+          pending_amount: pendingAmt,
+          status: invStatus,
+          notes: `Payment Mode: ${paymentMode}${partsSummary ? ` | Parts: ${partsSummary}` : ''}`,
+        })
+        .select('id')
+        .single();
+
+      if (createdInv?.id && paidAmt > 0) {
+        await supabase.from('payments').insert({
+          invoice_id: createdInv.id,
+          amount: paidAmt,
+          payment_method: paymentMode,
+          notes: `Collected by mechanic (${paymentMode}) on job completion`,
+        });
+      }
+
       await supabase.from('staff_profiles').update({ availability_status: 'Available' }).eq('id', profile.id);
       navigate('/mechanic');
       return;
@@ -187,7 +235,7 @@ export function MechanicJobDetailPage() {
             </a>
           )}
           <a
-            href={buildGoogleMapsLink(booking.address, booking.area, booking.landmark)}
+            href={buildGoogleMapsLink(booking.address, booking.area, booking.landmark, booking.notes)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1 rounded-xl bg-ekvant-cyanSoft px-3 py-1.5 text-xs font-semibold text-ekvant-navy"
@@ -283,7 +331,7 @@ export function MechanicJobDetailPage() {
               value={part.qty}
               onChange={(e) => {
                 const next = [...parts];
-                next[idx].qty = Number(e.target.value) || 1;
+                next[idx].qty = e.target.value === '' ? ('' as unknown as number) : Number(e.target.value);
                 setParts(next);
               }}
               className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
@@ -295,13 +343,92 @@ export function MechanicJobDetailPage() {
               value={part.cost}
               onChange={(e) => {
                 const next = [...parts];
-                next[idx].cost = Number(e.target.value) || 0;
+                next[idx].cost = e.target.value === '' ? ('' as unknown as number) : Number(e.target.value);
                 setParts(next);
               }}
               className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
             />
           </div>
         ))}
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs font-semibold text-slate-600">Service Charge (₹)</label>
+            <input
+              type="number"
+              min={0}
+              value={serviceCharge}
+              onChange={(e) => {
+                const val = e.target.value === '' ? ('' as unknown as number) : Number(e.target.value);
+                setServiceCharge(val);
+                const pTotal = parts.reduce((s, p) => s + (Number(p.qty) || 1) * (Number(p.cost) || 0), 0);
+                setPaymentAmount((Number(val) || 0) + pTotal);
+              }}
+              placeholder="e.g. 500"
+              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+            />
+          </div>
+          <div className="flex flex-col justify-end rounded-xl bg-ekvant-surface px-3 py-2 text-xs">
+            <span className="text-slate-600">Parts Total: <strong>{formatINR(parts.reduce((s, p) => s + (Number(p.qty) || 1) * (Number(p.cost) || 0), 0))}</strong></span>
+            <span className="text-sm font-extrabold text-ekvant-navy">
+              Final Total: {formatINR((Number(serviceCharge) || 0) + parts.reduce((s, p) => s + (Number(p.qty) || 1) * (Number(p.cost) || 0), 0))}
+            </span>
+          </div>
+        </div>
+
+        {booking.status === 'Work Started' && (
+          <div className="rounded-2xl border border-ekvant-royal/20 bg-ekvant-surface/60 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-bold text-ekvant-navy flex items-center gap-1.5">
+                <IndianRupee className="h-4 w-4 text-ekvant-royal" />
+                Collect Payment (Generates Invoice)
+              </h4>
+              <div className="flex gap-1.5">
+                {(['Cash', 'UPI'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setPaymentMode(mode)}
+                    className={`rounded-lg px-3 py-1 text-xs font-bold ${
+                      paymentMode === mode ? 'bg-ekvant-royal text-white' : 'bg-white border border-slate-200 text-slate-700'
+                    }`}
+                  >
+                    {mode}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600">
+                {paymentMode === 'UPI' ? 'Enter UPI Amount (₹) for Dynamic QR' : 'Cash Received (₹)'}
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={paymentAmount}
+                onChange={(e) => setPaymentAmount(e.target.value === '' ? ('' as unknown as number) : Number(e.target.value))}
+                placeholder="e.g. 500"
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold"
+              />
+            </div>
+
+            {paymentMode === 'UPI' && (Number(paymentAmount) || 0) > 0 && (
+              <div className="flex flex-col items-center rounded-xl bg-white p-4 border border-slate-200 text-center">
+                <p className="text-xs font-bold text-ekvant-navy flex items-center gap-1 mb-2">
+                  <QrCode className="h-4 w-4 text-ekvant-royal" />
+                  Scan &amp; Pay {formatINR(Number(paymentAmount) || 0)}
+                </p>
+                <QRCodeCanvas
+                  value={`upi://pay?pa=9302291500@ybl&pn=EKVANT%20AC%20SERVICE&am=${Number(paymentAmount) || 0}&cu=INR`}
+                  size={160}
+                  level="M"
+                />
+                <p className="mt-2 text-[11px] font-semibold text-slate-600">UPI ID: 9302291500@ybl</p>
+              </div>
+            )}
+          </div>
+        )}
 
         <textarea
           rows={3}

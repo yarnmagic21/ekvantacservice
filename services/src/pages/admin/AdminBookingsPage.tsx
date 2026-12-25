@@ -7,6 +7,7 @@ import {
   AC_BRANDS,
   AC_TYPES,
   BOOKING_STATUSES,
+  SIMPLE_BOOKING_STATUSES,
   SERVICE_TYPES,
   TIME_SLOTS,
 } from '../../lib/constants';
@@ -393,7 +394,7 @@ export function AdminBookingsPage() {
             type="number"
             min={1}
             value={newForm.unit_count}
-            onChange={(e) => setNewForm({ ...newForm, unit_count: Number(e.target.value) || 1 })}
+            onChange={(e) => setNewForm({ ...newForm, unit_count: e.target.value === '' ? ('' as unknown as number) : Number(e.target.value) })}
             className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
             placeholder="Units"
           />
@@ -568,7 +569,10 @@ export function AdminBookingsPage() {
                     onChange={(e) => changeStatus(b, e.target.value as BookingStatus)}
                     className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold"
                   >
-                    {BOOKING_STATUSES.map((s) => (
+                    {!SIMPLE_BOOKING_STATUSES.includes(b.status as (typeof SIMPLE_BOOKING_STATUSES)[number]) && (
+                      <option value={b.status}>{b.status}</option>
+                    )}
+                    {SIMPLE_BOOKING_STATUSES.map((s) => (
                       <option key={s} value={s}>{s}</option>
                     ))}
                   </select>
